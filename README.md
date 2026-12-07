@@ -15,6 +15,9 @@ mit eigenen Bildern und Texten. Läuft komplett lokal im Browser, ohne Installat
 - **Hintergrund:** Farbe und/oder Bild (füllen, einpassen, strecken, zoomen, verschieben, Deckkraft).
 - **Elemente:** beliebig viele Texte (mehrzeilig, Schriftart, Größe in pt, Farbe, Kontur, Schatten, Drehung) und Bilder (z. B. ein Logo).
   Elemente lassen sich in der Vorschau mit der Maus verschieben.
+- **Bedienung:** Bilder aus dem Explorer direkt auf eine Seite ziehen (wird Hintergrund), Elemente an den Ecken skalieren
+  und am runden Griff drehen, Rückgängig/Wiederholen (Strg+Z / Strg+Y), Zoom (Strg + Mausrad), Ebenen ein-/ausblenden.
+  Alle Tastenkürzel stehen im Hilfe-Dialog (?-Knopf oben rechts).
 - **Beschnitt** (Standard 2 mm): Hintergründe laufen über die Schnittkante hinaus, damit beim Ausschneiden keine weißen Ränder bleiben.
 
 ## Export (alles mit 300 dpi)
