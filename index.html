@@ -7,40 +7,125 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>CD Cover Creator</h1>
-    <div class="group">
-      <button id="btnNew">Neu</button>
-      <button id="btnOpen">Projekt öffnen…</button>
-      <button id="btnSave">Projekt speichern</button>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" data-icon="disc"></span>
+      <div>
+        <div class="brand-title">CD Cover Creator</div>
+        <div class="brand-sub" id="saveState">Automatisch gespeichert</div>
+      </div>
     </div>
-    <div class="group">
-      <span class="lbl">Export:</span>
-      <button id="btnPngCover" title="Komplettes Cover (Rückseite, Rücken, Vorderseite) als Bild, 300 dpi, ohne Beschnitt">Cover (PNG)</button>
-      <button id="btnPngFront" title="Nur die Vorderseite als Bild, 300 dpi">Vorderseite (PNG)</button>
-      <button id="btnPngA4" title="A4-Seite in Originalgröße als Bild, 300 dpi">A4 (PNG)</button>
-      <button id="btnPdfA4" class="primary" title="A4-Seite in Originalgröße als PDF – zum Drucken mit 100 %">A4 (PDF)</button>
+
+    <div class="tb-group">
+      <button class="icon-btn" id="btnUndo" data-icon="undo" title="Rückgängig (Strg+Z)" disabled></button>
+      <button class="icon-btn" id="btnRedo" data-icon="redo" title="Wiederholen (Strg+Y)" disabled></button>
     </div>
-    <span id="status"></span>
+
+    <div class="spacer"></div>
+
+    <div class="tb-group">
+      <button class="btn ghost" id="btnNew" data-icon="filePlus" title="Neues Projekt">Neu</button>
+      <button class="btn ghost" id="btnOpen" data-icon="folder" title="Projektdatei öffnen">Öffnen</button>
+      <button class="btn ghost" id="btnSave" data-icon="save" title="Projekt als Datei speichern (Strg+S)">Speichern</button>
+    </div>
+
+    <div class="menu-wrap">
+      <button class="btn primary" id="btnExport" data-icon="download" aria-haspopup="true" aria-expanded="false">
+        Exportieren <span class="caret" data-icon="chevronDown"></span>
+      </button>
+      <div class="menu" id="exportMenu" hidden>
+        <button data-export="pdf">
+          <span class="mi-icon" data-icon="printer"></span>
+          <span><strong>A4 als PDF</strong><small>Zum Drucken in Originalgröße, mit Schnittmarken</small></span>
+        </button>
+        <button data-export="a4png">
+          <span class="mi-icon" data-icon="file"></span>
+          <span><strong>A4 als PNG</strong><small>Gleiche Seite als Bild, 300 dpi</small></span>
+        </button>
+        <div class="menu-sep"></div>
+        <button data-export="cover">
+          <span class="mi-icon" data-icon="image"></span>
+          <span><strong>Cover als PNG</strong><small>Rückseite, Rücken und Vorderseite, 300 dpi</small></span>
+        </button>
+        <button data-export="front">
+          <span class="mi-icon" data-icon="square"></span>
+          <span><strong>Vorderseite als PNG</strong><small>Zum Beispiel als Album-Cover</small></span>
+        </button>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="btnHelp" data-icon="help" title="Hilfe und Tastenkürzel"></button>
   </header>
 
   <div id="app">
     <aside id="sidebar">
-      <section id="format"></section>
-      <nav id="tabs"></nav>
-      <section id="panelBg"></section>
-      <section id="elements"></section>
-      <section id="editor"></section>
+      <details class="card format-card" id="formatCard"></details>
+      <nav id="tabs" class="tabs"></nav>
+      <section class="card" id="panelBg"></section>
+      <section class="card" id="elements"></section>
+      <section class="card" id="editor"></section>
     </aside>
+
     <main id="stage">
-      <div id="canvasWrap"><canvas id="preview"></canvas></div>
-      <div id="hint">
-        Links: Rückseite · Mitte: Rücken · Rechts: Vorderseite —
-        <span class="red">rot</span> = Schnittkante, <span class="blue">blau</span> = Falz, dunkler Rand = Beschnitt.
-        Elemente mit der Maus verschieben, Pfeiltasten zum Feinjustieren (Shift = größere Schritte), Entf zum Löschen.
+      <div class="stage-toolbar">
+        <div class="zoom">
+          <button class="icon-btn sm" id="zoomOut" data-icon="minus" title="Verkleinern (Strg + Mausrad)"></button>
+          <button class="zoom-val" id="zoomVal" title="Auf Fenstergröße einpassen">100 %</button>
+          <button class="icon-btn sm" id="zoomIn" data-icon="plus" title="Vergrößern (Strg + Mausrad)"></button>
+          <button class="icon-btn sm" id="zoomFit" data-icon="fit" title="Einpassen"></button>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkGuides" checked>
+          <span class="switch-track"></span>
+          Hilfslinien
+        </label>
+        <div class="legend">
+          <span><i class="lg lg-cut"></i>Schnittkante</span>
+          <span><i class="lg lg-fold"></i>Falz</span>
+          <span><i class="lg lg-bleed"></i>Beschnitt</span>
+        </div>
+      </div>
+      <div id="canvasWrap">
+        <div id="canvasInner">
+          <div id="panelLabels"></div>
+          <canvas id="preview"></canvas>
+        </div>
+        <div id="dropOverlay" hidden><div class="drop-msg" id="dropMsg"></div></div>
       </div>
     </main>
   </div>
+
+  <div id="toasts"></div>
+
+  <dialog id="helpDialog">
+    <div class="dlg-head">
+      <h3>Hilfe und Tastenkürzel</h3>
+      <button class="icon-btn" data-icon="x" data-close title="Schließen"></button>
+    </div>
+    <div class="dlg-body">
+      <h4>So geht's</h4>
+      <ol>
+        <li>Oben links das Format der Hülle wählen.</li>
+        <li>Über die Reiter <b>Vorderseite</b>, <b>Rückseite</b>, <b>Rücken</b> und <b>Gesamt</b> die Seiten gestalten.</li>
+        <li>Bilder einfach aus dem Explorer auf eine Seite in der Vorschau ziehen. Sie werden dort zum Hintergrund.</li>
+        <li>Texte und Bilder in der Vorschau verschieben, an den Ecken skalieren und am runden Griff drehen.</li>
+        <li><b>Exportieren → A4 als PDF</b> und mit „Tatsächliche Größe / 100 %“ drucken.</li>
+      </ol>
+      <h4>Tastenkürzel</h4>
+      <table class="keys">
+        <tr><td><kbd>Strg</kbd> + <kbd>Z</kbd></td><td>Rückgängig</td></tr>
+        <tr><td><kbd>Strg</kbd> + <kbd>Y</kbd></td><td>Wiederholen</td></tr>
+        <tr><td><kbd>Strg</kbd> + <kbd>S</kbd></td><td>Projekt speichern</td></tr>
+        <tr><td><kbd>Strg</kbd> + <kbd>D</kbd></td><td>Element duplizieren</td></tr>
+        <tr><td><kbd>Entf</kbd></td><td>Element löschen</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Element um 0,5 mm verschieben (mit <kbd>Shift</kbd>: 5 mm)</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Auswahl aufheben</td></tr>
+        <tr><td><kbd>Alt</kbd> beim Ziehen</td><td>Einrasten aus</td></tr>
+        <tr><td>Doppelklick auf Text</td><td>Text bearbeiten</td></tr>
+        <tr><td><kbd>Strg</kbd> + Mausrad</td><td>Zoomen</td></tr>
+      </table>
+    </div>
+  </dialog>
 
   <input type="file" id="fileProject" accept=".json,application/json" hidden>
   <input type="file" id="fileImage" accept="image/*" hidden>
