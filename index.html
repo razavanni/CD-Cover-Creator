@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CD Cover Creator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CD Cover Creator</h1>
+    <div class="group">
+      <button id="btnNew">Neu</button>
+      <button id="btnOpen">Projekt öffnen…</button>
+      <button id="btnSave">Projekt speichern</button>
+    </div>
+    <div class="group">
+      <span class="lbl">Export:</span>
+      <button id="btnPngCover" title="Komplettes Cover (Rückseite, Rücken, Vorderseite) als Bild, 300 dpi, ohne Beschnitt">Cover (PNG)</button>
+      <button id="btnPngFront" title="Nur die Vorderseite als Bild, 300 dpi">Vorderseite (PNG)</button>
+      <button id="btnPngA4" title="A4-Seite in Originalgröße als Bild, 300 dpi">A4 (PNG)</button>
+      <button id="btnPdfA4" class="primary" title="A4-Seite in Originalgröße als PDF – zum Drucken mit 100 %">A4 (PDF)</button>
+    </div>
+    <span id="status"></span>
+  </header>
+
+  <div id="app">
+    <aside id="sidebar">
+      <section id="format"></section>
+      <nav id="tabs"></nav>
+      <section id="panelBg"></section>
+      <section id="elements"></section>
+      <section id="editor"></section>
+    </aside>
+    <main id="stage">
+      <div id="canvasWrap"><canvas id="preview"></canvas></div>
+      <div id="hint">
+        Links: Rückseite · Mitte: Rücken · Rechts: Vorderseite —
+        <span class="red">rot</span> = Schnittkante, <span class="blue">blau</span> = Falz, dunkler Rand = Beschnitt.
+        Elemente mit der Maus verschieben, Pfeiltasten zum Feinjustieren (Shift = größere Schritte), Entf zum Löschen.
+      </div>
+    </main>
+  </div>
+
+  <input type="file" id="fileProject" accept=".json,application/json" hidden>
+  <input type="file" id="fileImage" accept="image/*" hidden>
+  <script src="app.js"></script>
+</body>
+</html>
